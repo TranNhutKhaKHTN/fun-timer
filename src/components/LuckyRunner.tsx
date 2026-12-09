@@ -247,7 +247,7 @@ export default function LuckyRunner({ slug }: { slug: string }) {
         <Celebration emoji={timer.emoji} title={timer.doneTitle} onBurst={() => playFirework(audioRef.current)} />
       )}
       <PinPortal pinWindow={pinWindow} bg={timer.bg} color="#1c1917">
-        <div className="aspect-square w-full max-h-[60vh] max-w-[60vh]">
+        <div className="aspect-square h-full shrink-0 overflow-hidden rounded-xl">
           <LuckyScene
             progress={0}
             running={running}
@@ -258,14 +258,15 @@ export default function LuckyRunner({ slug }: { slug: string }) {
             spinning={spinning}
           />
         </div>
-        <div className="text-5xl font-extrabold tabular-nums leading-none">{formatTime(elapsedMs)}</div>
+        <div className="min-w-0 flex-1 text-3xl font-extrabold tabular-nums leading-none">{formatTime(elapsedMs)}</div>
         {inProgress && (
           <button
             onClick={running ? pause : start}
-            className="rounded-full border-2 border-stone-900 px-3 py-1 text-sm font-bold"
+            title={running ? "Tạm dừng" : "Tiếp tục"}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-stone-900 text-sm"
             style={running ? { background: "#fde047", color: "#1c1917" } : { background: timer.accent, color: "#fff" }}
           >
-            {running ? "⏸ Tạm dừng" : "▶ Tiếp tục"}
+            {running ? "⏸" : "▶"}
           </button>
         )}
       </PinPortal>

@@ -149,24 +149,23 @@ export default function TimerRunner({ slug }: { slug: string }) {
         <Celebration emoji={timer.emoji} title={timer.doneTitle} onBurst={() => playFirework(audioRef.current)} />
       )}
       <PinPortal pinWindow={pinWindow} bg={timer.bg} color={dark ? "#fff" : "#1c1917"}>
-        <div className="aspect-square w-full max-h-[60vh] max-w-[60vh]">
+        <div className="aspect-square h-full shrink-0 overflow-hidden rounded-xl">
           <Scene progress={progress} running={running} />
         </div>
-        <div className="text-5xl font-extrabold tabular-nums leading-none">{formatTime(elapsedMs)}</div>
-        <div className="h-2.5 w-full overflow-hidden rounded-full border-2 border-stone-900 bg-white">
-          <div className="h-full" style={{ width: `${progress * 100}%`, background: timer.accent }} />
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
+          <div className="text-3xl font-extrabold tabular-nums leading-none">{formatTime(elapsedMs)}</div>
+          <div className="h-1.5 w-full overflow-hidden rounded-full border border-stone-900 bg-white">
+            <div className="h-full" style={{ width: `${progress * 100}%`, background: timer.accent }} />
+          </div>
         </div>
-        <div className="flex gap-2">
-          {running ? (
-            <button onClick={pause} className="rounded-full border-2 border-stone-900 px-3 py-1 text-sm font-bold" style={{ background: "#fde047", color: "#1c1917" }}>
-              ⏸ Tạm dừng
-            </button>
-          ) : (
-            <button onClick={start} className="rounded-full border-2 border-stone-900 px-3 py-1 text-sm font-bold" style={{ background: timer.accent, color: "#fff" }}>
-              {status === "paused" ? "▶ Tiếp tục" : status === "done" ? "🔁 Làm lại" : "▶ Bắt đầu"}
-            </button>
-          )}
-        </div>
+        <button
+          onClick={running ? pause : start}
+          title={running ? "Tạm dừng" : status === "paused" ? "Tiếp tục" : status === "done" ? "Làm lại" : "Bắt đầu"}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-stone-900 text-sm"
+          style={running ? { background: "#fde047", color: "#1c1917" } : { background: timer.accent, color: "#fff" }}
+        >
+          {running ? "⏸" : status === "done" ? "🔁" : "▶"}
+        </button>
       </PinPortal>
       {exitPrompt && (
         <ExitDialog

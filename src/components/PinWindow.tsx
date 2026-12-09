@@ -62,7 +62,7 @@ export function usePinWindow() {
       pip.window.focus();
       return;
     }
-    const w = await pip.requestWindow({ width: 300, height: 380 });
+    const w = await pip.requestWindow({ width: 280, height: 100 });
     copyStyles(w);
     w.document.title = document.title;
     w.addEventListener("pagehide", () => setPinWindow(null));
@@ -99,7 +99,7 @@ export function PinPortal({
   if (!pinWindow) return null;
   return createPortal(
     <div
-      className="flex h-screen w-screen flex-col items-center justify-center gap-2 overflow-hidden p-3 select-none"
+      className="flex h-screen w-screen items-center gap-3 overflow-hidden p-2 select-none"
       style={{ background: bg, color }}
     >
       {children}
