@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Celebration from "./Celebration";
 import ExitDialog from "./ExitDialog";
+import { PinPortal, usePinWindow } from "./PinWindow";
 import { SCENES } from "./scenes";
 import { useExitGuard } from "@/hooks/useExitGuard";
 import { trackEvent } from "@/lib/analytics";
@@ -35,6 +36,7 @@ export default function TimerRunner({ slug }: { slug: string }) {
   const audioRef = useRef<AudioContext | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const testSeconds = useTestSeconds();
+  const { pinWindow, pinned, pin, unpin } = usePinWindow();
 
   // Đang có lượt dở dang thì thoát phải xác nhận; thoát là mất tiến độ (không lưu lại)
   const inProgress = status === "running" || status === "paused";
@@ -146,6 +148,26 @@ export default function TimerRunner({ slug }: { slug: string }) {
       {status === "done" && (
         <Celebration emoji={timer.emoji} title={timer.doneTitle} onBurst={() => playFirework(audioRef.current)} />
       )}
+      <PinPortal pinWindow={pinWindow} bg={timer.bg} color={dark ? "#fff" : "#1c1917"}>
+        <div className="aspect-square w-full max-h-[60vh] max-w-[60vh]">
+          <Scene progress={progress} running={running} />
+        </div>
+        <div className="text-5xl font-extrabold tabular-nums leading-none">{formatTime(elapsedMs)}</div>
+        <div className="h-2.5 w-full overflow-hidden rounded-full border-2 border-stone-900 bg-white">
+          <div className="h-full" style={{ width: `${progress * 100}%`, background: timer.accent }} />
+        </div>
+        <div className="flex gap-2">
+          {running ? (
+            <button onClick={pause} className="rounded-full border-2 border-stone-900 px-3 py-1 text-sm font-bold" style={{ background: "#fde047", color: "#1c1917" }}>
+              ⏸ Tạm dừng
+            </button>
+          ) : (
+            <button onClick={start} className="rounded-full border-2 border-stone-900 px-3 py-1 text-sm font-bold" style={{ background: timer.accent, color: "#fff" }}>
+              {status === "paused" ? "▶ Tiếp tục" : status === "done" ? "🔁 Làm lại" : "▶ Bắt đầu"}
+            </button>
+          )}
+        </div>
+      </PinPortal>
       {exitPrompt && (
         <ExitDialog
           emoji={timer.emoji}
@@ -228,6 +250,13 @@ export default function TimerRunner({ slug }: { slug: string }) {
               )}
               <button onClick={toggleFullscreen} className="btn bg-white text-stone-900">
                 ⛶ Toàn màn hình
+              </button>
+              <button
+                onClick={pinned ? unpin : pin}
+                className="btn bg-white text-stone-900"
+                title="Ghim bộ đếm thành cửa sổ nhỏ luôn nổi trên mọi ứng dụng, mọi màn hình"
+              >
+                {pinned ? "📍 Bỏ ghim" : "📌 Ghim nổi"}
               </button>
             </div>
 

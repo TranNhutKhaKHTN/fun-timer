@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Celebration from "./Celebration";
 import ExitDialog from "./ExitDialog";
+import { PinPortal, usePinWindow } from "./PinWindow";
 import LuckyScene from "./scenes/LuckyScene";
 import { useExitGuard } from "@/hooks/useExitGuard";
 import { trackEvent } from "@/lib/analytics";
@@ -63,6 +64,7 @@ export default function LuckyRunner({ slug }: { slug: string }) {
 
   const audioRef = useRef<AudioContext | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const { pinWindow, pinned, pin, unpin } = usePinWindow();
   const testSeconds = useTestSeconds();
   const spinTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -244,6 +246,29 @@ export default function LuckyRunner({ slug }: { slug: string }) {
       {celebrate && (
         <Celebration emoji={timer.emoji} title={timer.doneTitle} onBurst={() => playFirework(audioRef.current)} />
       )}
+      <PinPortal pinWindow={pinWindow} bg={timer.bg} color="#1c1917">
+        <div className="aspect-square w-full max-h-[60vh] max-w-[60vh]">
+          <LuckyScene
+            progress={0}
+            running={running}
+            value={spinning ? flicker : display}
+            target={shownNumber}
+            digits={digitCount}
+            won={celebrate}
+            spinning={spinning}
+          />
+        </div>
+        <div className="text-5xl font-extrabold tabular-nums leading-none">{formatTime(elapsedMs)}</div>
+        {inProgress && (
+          <button
+            onClick={running ? pause : start}
+            className="rounded-full border-2 border-stone-900 px-3 py-1 text-sm font-bold"
+            style={running ? { background: "#fde047", color: "#1c1917" } : { background: timer.accent, color: "#fff" }}
+          >
+            {running ? "⏸ Tạm dừng" : "▶ Tiếp tục"}
+          </button>
+        )}
+      </PinPortal>
       {exitPrompt && (
         <ExitDialog
           emoji={timer.emoji}
@@ -414,6 +439,13 @@ export default function LuckyRunner({ slug }: { slug: string }) {
               )}
               <button onClick={toggleFullscreen} className="btn bg-white text-stone-900">
                 ⛶ Toàn màn hình
+              </button>
+              <button
+                onClick={pinned ? unpin : pin}
+                className="btn bg-white text-stone-900"
+                title="Ghim bộ đếm thành cửa sổ nhỏ luôn nổi trên mọi ứng dụng, mọi màn hình"
+              >
+                {pinned ? "📍 Bỏ ghim" : "📌 Ghim nổi"}
               </button>
             </div>
 
