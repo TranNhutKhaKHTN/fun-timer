@@ -153,6 +153,7 @@ export default function TimerRunner({ slug }: { slug: string }) {
           <Scene progress={progress} running={running} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
+          <div className="truncate text-xs font-bold leading-tight opacity-80">{timer.title}</div>
           <div className="text-3xl font-extrabold tabular-nums leading-none">{formatTime(elapsedMs)}</div>
           <div className="h-1.5 w-full overflow-hidden rounded-full border border-stone-900 bg-white">
             <div className="h-full" style={{ width: `${progress * 100}%`, background: timer.accent }} />

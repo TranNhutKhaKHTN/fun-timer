@@ -258,7 +258,10 @@ export default function LuckyRunner({ slug }: { slug: string }) {
             spinning={spinning}
           />
         </div>
-        <div className="min-w-0 flex-1 text-3xl font-extrabold tabular-nums leading-none">{formatTime(elapsedMs)}</div>
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
+          <div className="truncate text-xs font-bold leading-tight opacity-80">{timer.title}</div>
+          <div className="text-3xl font-extrabold tabular-nums leading-none">{formatTime(elapsedMs)}</div>
+        </div>
         {inProgress && (
           <button
             onClick={running ? pause : start}
